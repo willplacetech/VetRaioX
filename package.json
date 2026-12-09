@@ -16,5 +16,9 @@
     "build": "npm -w @vet/shared run build && npm -w @vet/api run build && npm -w @vet/web run build",
     "db:push": "npm -w @vet/api run db:push",
     "db:seed": "npm -w @vet/api run db:seed"
+  },
+  "dependencies": {
+    "@types/mongoose": "^5.11.96",
+    "mongoose": "^9.13.3"
   }
 }

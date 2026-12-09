@@ -9,6 +9,7 @@ const envSchema = z.object({
   DATABASE_URL: z
     .string()
     .default("postgres://vet:vetdev@localhost:5432/vetxray"),
+  MONGODB_URI: z.string().default("mongodb://localhost:27017/vetxray"),
   JWT_ACCESS_SECRET: z
     .string()
     .min(16, "JWT_ACCESS_SECRET muito curto")
