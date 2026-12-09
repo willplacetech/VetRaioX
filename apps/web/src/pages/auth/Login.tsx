@@ -27,8 +27,15 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 p-4">
-      <div className="card w-full max-w-sm">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-100 p-4">
+      <div className="text-center mb-6">
+        <img
+          src="/WhatsApp-Image-2026-12-09-at-16.20.18.jpeg"
+          alt="VetX-Ray"
+          className="h-24 w-auto max-w-full mb-4"
+        />
+      </div>
+      <div className="card w-full max-sm:max-w-sm">
         <h1 className="text-xl font-semibold text-slate-800 mb-1">VetX-Ray</h1>
         <p className="text-sm text-slate-500 mb-4">Histórico de raio-x veterinário</p>
         <ErrorAlert message={error} />
