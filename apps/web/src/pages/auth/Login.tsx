@@ -1,26 +1,21 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { ApiError } from "../../api/client";
-import { Button, ErrorAlert, Field, Input } from "../../components/ui";
+import { Button, Field, Input } from "../../components/ui";
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    setError(null);
     setLoading(true);
     try {
       await login(email.trim(), password);
       navigate("/", { replace: true });
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Falha ao entrar. Tente novamente.");
     } finally {
       setLoading(false);
     }
@@ -35,10 +30,9 @@ export default function Login() {
           className="h-24 w-auto max-w-full mb-4"
         />
       </div>
-      <div className="card w-full max-sm:max-w-sm">
-        <h1 className="text-xl font-semibold text-slate-800 mb-1">VetX-Ray</h1>
-        <p className="text-sm text-slate-500 mb-4">Histórico de raio-x veterinário</p>
-        <ErrorAlert message={error} />
+      <div className="card mx-auto max-w-md">
+        <h1 className="text-xl font-semibold text-brand-700 mb-1">VetX-Ray</h1>
+        <p className="text-sm text-brand-600 mb-4">Histórico de raio-x veterinário</p>
         <form onSubmit={submit}>
           <Field label="E-mail">
             <Input
