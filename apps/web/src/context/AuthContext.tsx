@@ -74,11 +74,13 @@ const MOCK_USERS: Record<string, SessionUser> = {
 
 function isDemoMode(): boolean {
   try {
-    return (
-      import.meta.env.VITE_DEMO_MODE === "true" ||
-      (typeof sessionStorage !== "undefined" &&
-        sessionStorage.getItem("vetxray_demo_mode") === "true")
-    );
+    const envDemo = import.meta.env.VITE_DEMO_MODE === "true";
+    if (envDemo) return true;
+    const stored = typeof sessionStorage !== "undefined"
+      ? sessionStorage.getItem("vetxray_demo_mode") === "true"
+      : false;
+    if (stored) return true;
+    return false;
   } catch {
     return false;
   }

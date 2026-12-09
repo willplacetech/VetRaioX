@@ -17,7 +17,7 @@ const envSchema = z.object({
   JWT_ACCESS_TTL_MIN: z.coerce.number().default(15),
   JWT_REFRESH_TTL_DAYS: z.coerce.number().default(30),
   BCRYPT_ROUNDS: z.coerce.number().default(10),
-  CORS_ORIGIN: z.string().default("http://localhost:5173"),
+  CORS_ORIGIN: z.union([z.string(), z.array(z.string())]).default(['http://localhost:5173']),
   S3_ENDPOINT: z.string().default("http://localhost:9000"),
   S3_REGION: z.string().default("us-east-1"),
   S3_ACCESS_KEY: z.string().default("minioadmin"),
