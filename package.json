@@ -1,0 +1,20 @@
+{
+  "name": "vetx-ray",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PWA de histórico de raio-X veterinário com retenção legal, DICOM, portal e operações",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "postinstall": "npm -w @vet/shared run build",
+    "dev:api": "npm -w @vet/api run dev",
+    "dev:web": "npm -w @vet/web run dev",
+    "typecheck": "npm -w @vet/shared run build && npm -w @vet/api run typecheck && npm -w @vet/web run typecheck",
+    "test": "npm -w @vet/api run test",
+    "build": "npm -w @vet/shared run build && npm -w @vet/api run build && npm -w @vet/web run build",
+    "db:push": "npm -w @vet/api run db:push",
+    "db:seed": "npm -w @vet/api run db:seed"
+  }
+}

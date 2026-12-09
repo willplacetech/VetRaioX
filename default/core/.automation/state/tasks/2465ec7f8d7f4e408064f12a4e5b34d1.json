@@ -1,0 +1,15 @@
+{
+  "task_id": "2465ec7f8d7f4e408064f12a4e5b34d1",
+  "agent": "codex",
+  "cwd": "C:\\Users\\user\\Documents\\vetx-ray",
+  "project": "vetx-ray-46aea12a",
+  "query_terms": [
+    "test",
+    "teste",
+    "testes",
+    "tests"
+  ],
+  "created": "2026-12-09T16:35:12-03:00",
+  "recorded": false,
+  "requested": false
+}
