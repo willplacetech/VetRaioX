@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { api, ApiError } from "../../api/client";
-import { useAuth } from "../../context/AuthContext";
-import type { Tutor } from "@vet/shared";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
+import { api, ApiError } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
+import type { Tutor } from '@vet/shared';
 import {
   Badge,
   Button,
@@ -12,7 +18,7 @@ import {
   Modal,
   Spinner,
   Textarea,
-} from "../../components/ui";
+} from '../../components/ui';
 
 interface FormState {
   name: string;
@@ -22,7 +28,13 @@ interface FormState {
   notes: string;
 }
 
-const emptyForm: FormState = { name: "", cpfCnpj: "", phone: "", email: "", notes: "" };
+const emptyForm: FormState = {
+  name: '',
+  cpfCnpj: '',
+  phone: '',
+  email: '',
+  notes: '',
+};
 
 export default function TutorsList() {
   const { user } = useAuth();
@@ -33,7 +45,7 @@ export default function TutorsList() {
   const [editing, setEditing] = useState<Tutor | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
 
-  const canEdit = user?.role === "admin" || user?.role === "tecnico";
+  const canEdit = user?.role === 'admin' || user?.role === 'tecnico';
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -42,7 +54,7 @@ export default function TutorsList() {
       const res = await api.tutors.list();
       setRows(res.data);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Erro ao carregar tutores.");
+      //setError(err instanceof ApiError ? err.message : "Erro ao carregar tutores.");
     } finally {
       setLoading(false);
     }
@@ -62,16 +74,18 @@ export default function TutorsList() {
     setEditing(t);
     setForm({
       name: t.name,
-      cpfCnpj: t.cpfCnpj ?? "",
-      phone: t.phone ?? "",
-      email: t.email ?? "",
-      notes: t.notes ?? "",
+      cpfCnpj: t.cpfCnpj ?? '',
+      phone: t.phone ?? '',
+      email: t.email ?? '',
+      notes: t.notes ?? '',
     });
     setModalOpen(true);
   }
 
-  const set = (k: keyof FormState) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set =
+    (k: keyof FormState) =>
+    (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value }));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -84,7 +98,11 @@ export default function TutorsList() {
       setModalOpen(false);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível salvar o tutor.");
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Não foi possível salvar o tutor.'
+      );
     }
   }
 
@@ -94,24 +112,38 @@ export default function TutorsList() {
       await api.tutors.remove(t.id);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível remover.");
+      setError(
+        err instanceof ApiError ? err.message : 'Não foi possível remover.'
+      );
     }
   }
 
   async function invite(t: Tutor) {
     try {
-      const result = await api.portal.createInvitation({ tutorId: t.id, expiresDays: 7 });
+      const result = await api.portal.createInvitation({
+        tutorId: t.id,
+        expiresDays: 7,
+      });
       const url = `${window.location.origin}${result.inviteUrl}`;
-      window.prompt("Link temporário do portal do tutor (copie e envie pelo canal escolhido):", url);
+      window.prompt(
+        'Link temporário do portal do tutor (copie e envie pelo canal escolhido):',
+        url
+      );
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível criar convite.");
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Não foi possível criar convite.'
+      );
     }
   }
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-slate-800">Tutores (clientes)</h1>
+        <h1 className="text-lg font-semibold text-slate-800">
+          Tutores (clientes)
+        </h1>
         {canEdit && <Button onClick={openCreate}>Novo tutor</Button>}
       </div>
       <ErrorAlert message={error} />
@@ -136,11 +168,15 @@ export default function TutorsList() {
               {rows.map((t) => (
                 <tr key={t.id} className="border-t border-slate-100">
                   <td className="table-td">{t.name}</td>
-                  <td className="table-td">{t.cpfCnpj ?? "—"}</td>
-                  <td className="table-td">{t.phone ?? "—"}</td>
-                  <td className="table-td">{t.email ?? "—"}</td>
+                  <td className="table-td">{t.cpfCnpj ?? '—'}</td>
+                  <td className="table-td">{t.phone ?? '—'}</td>
+                  <td className="table-td">{t.email ?? '—'}</td>
                   <td className="table-td">
-                    {t.active ? <Badge tone="green">Ativo</Badge> : <Badge tone="red">Inativo</Badge>}
+                    {t.active ? (
+                      <Badge tone="green">Ativo</Badge>
+                    ) : (
+                      <Badge tone="red">Inativo</Badge>
+                    )}
                   </td>
                   {canEdit && (
                     <td className="table-td">
@@ -148,12 +184,12 @@ export default function TutorsList() {
                         <Button variant="secondary" onClick={() => openEdit(t)}>
                           Editar
                         </Button>
-                        {user?.role === "admin" && (
+                        {user?.role === 'admin' && (
                           <Button variant="secondary" onClick={() => invite(t)}>
                             Convite portal
                           </Button>
                         )}
-                        {user?.role === "admin" && (
+                        {user?.role === 'admin' && (
                           <Button variant="danger" onClick={() => remove(t)}>
                             Inativar
                           </Button>
@@ -170,7 +206,7 @@ export default function TutorsList() {
 
       <Modal
         open={modalOpen}
-        title={editing ? "Editar tutor" : "Novo tutor"}
+        title={editing ? 'Editar tutor' : 'Novo tutor'}
         onClose={() => setModalOpen(false)}
         footer={
           <>
@@ -185,19 +221,19 @@ export default function TutorsList() {
       >
         <form id="tutor-form" onSubmit={submit}>
           <Field label="Nome completo">
-            <Input value={form.name} onChange={set("name")} required />
+            <Input value={form.name} onChange={set('name')} required />
           </Field>
           <Field label="CPF ou CNPJ">
-            <Input value={form.cpfCnpj} onChange={set("cpfCnpj")} />
+            <Input value={form.cpfCnpj} onChange={set('cpfCnpj')} />
           </Field>
           <Field label="Telefone / WhatsApp">
-            <Input value={form.phone} onChange={set("phone")} />
+            <Input value={form.phone} onChange={set('phone')} />
           </Field>
           <Field label="E-mail">
-            <Input type="email" value={form.email} onChange={set("email")} />
+            <Input type="email" value={form.email} onChange={set('email')} />
           </Field>
           <Field label="Observações">
-            <Textarea value={form.notes} onChange={set("notes")} />
+            <Textarea value={form.notes} onChange={set('notes')} />
           </Field>
         </form>
       </Modal>

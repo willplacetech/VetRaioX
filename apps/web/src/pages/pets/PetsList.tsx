@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import { api, ApiError } from "../../api/client";
-import { useAuth } from "../../context/AuthContext";
-import type { Pet, Tutor } from "@vet/shared";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
+import { Link } from 'react-router-dom';
+import { api, ApiError } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
+import type { Pet, Tutor } from '@vet/shared';
 import {
   Badge,
   Button,
@@ -13,7 +19,7 @@ import {
   Modal,
   Select,
   Spinner,
-} from "../../components/ui";
+} from '../../components/ui';
 
 interface FormState {
   tutorId: string;
@@ -25,12 +31,12 @@ interface FormState {
 }
 
 const emptyForm: FormState = {
-  tutorId: "",
-  name: "",
-  species: "",
-  breed: "",
-  sex: "desconhecido",
-  weightKg: "",
+  tutorId: '',
+  name: '',
+  species: '',
+  breed: '',
+  sex: 'desconhecido',
+  weightKg: '',
 };
 
 export default function PetsList() {
@@ -42,17 +48,20 @@ export default function PetsList() {
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
 
-  const canCreate = user?.role === "admin" || user?.role === "tecnico";
+  const canCreate = user?.role === 'admin' || user?.role === 'tecnico';
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [petsRes, tutorsRes] = await Promise.all([api.pets.list(), api.tutors.list()]);
+      const [petsRes, tutorsRes] = await Promise.all([
+        api.pets.list(),
+        api.tutors.list(),
+      ]);
       setRows(petsRes);
       setTutors(tutorsRes.data);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Erro ao carregar pets.");
+      //setError(err instanceof ApiError ? err.message : "Erro ao carregar pets.");
     } finally {
       setLoading(false);
     }
@@ -62,20 +71,23 @@ export default function PetsList() {
     load();
   }, [load]);
 
-  const tutorName = (id: string) => tutors.find((t) => t.id === id)?.name ?? "—";
+  const tutorName = (id: string) =>
+    tutors.find((t) => t.id === id)?.name ?? '—';
 
-  const set = (k: keyof FormState) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set =
+    (k: keyof FormState) =>
+    (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value }));
 
   function openCreate() {
-    setForm({ ...emptyForm, tutorId: tutors[0]?.id ?? "" });
+    setForm({ ...emptyForm, tutorId: tutors[0]?.id ?? '' });
     setModalOpen(true);
   }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!form.tutorId) {
-      setError("Selecione o tutor responsável.");
+      setError('Selecione o tutor responsável.');
       return;
     }
     try {
@@ -90,7 +102,9 @@ export default function PetsList() {
       setModalOpen(false);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível salvar o pet.");
+      setError(
+        err instanceof ApiError ? err.message : 'Não foi possível salvar o pet.'
+      );
     }
   }
 
@@ -100,7 +114,9 @@ export default function PetsList() {
       await api.pets.remove(p.id);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível remover.");
+      setError(
+        err instanceof ApiError ? err.message : 'Não foi possível remover.'
+      );
     }
   }
 
@@ -133,17 +149,24 @@ export default function PetsList() {
               {rows.map((p) => (
                 <tr key={p.id} className="border-t border-slate-100">
                   <td className="table-td font-medium">
-                    <Link className="text-brand-700 hover:underline" to={`/pets/${p.id}`}>
+                    <Link
+                      className="text-brand-700 hover:underline"
+                      to={`/pets/${p.id}`}
+                    >
                       {p.name}
                     </Link>
                   </td>
                   <td className="table-td">{tutorName(p.tutorId)}</td>
-                  <td className="table-td">{p.species ?? "—"}</td>
-                  <td className="table-td">{p.breed ?? "—"}</td>
-                  <td className="table-td">{p.sex ?? "—"}</td>
-                  <td className="table-td">{p.weightKg ?? "—"}</td>
+                  <td className="table-td">{p.species ?? '—'}</td>
+                  <td className="table-td">{p.breed ?? '—'}</td>
+                  <td className="table-td">{p.sex ?? '—'}</td>
+                  <td className="table-td">{p.weightKg ?? '—'}</td>
                   <td className="table-td">
-                    {p.active ? <Badge tone="green">Ativo</Badge> : <Badge tone="red">Inativo</Badge>}
+                    {p.active ? (
+                      <Badge tone="green">Ativo</Badge>
+                    ) : (
+                      <Badge tone="red">Inativo</Badge>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -169,7 +192,7 @@ export default function PetsList() {
       >
         <form id="pet-form" onSubmit={submit}>
           <Field label="Tutor responsável">
-            <Select value={form.tutorId} onChange={set("tutorId")} required>
+            <Select value={form.tutorId} onChange={set('tutorId')} required>
               <option value="">Selecione...</option>
               {tutors.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -179,24 +202,34 @@ export default function PetsList() {
             </Select>
           </Field>
           <Field label="Nome do pet">
-            <Input value={form.name} onChange={set("name")} required />
+            <Input value={form.name} onChange={set('name')} required />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Espécie">
-              <Input value={form.species} onChange={set("species")} placeholder="Canina / Felina" />
+              <Input
+                value={form.species}
+                onChange={set('species')}
+                placeholder="Canina / Felina"
+              />
             </Field>
             <Field label="Raça">
-              <Input value={form.breed} onChange={set("breed")} />
+              <Input value={form.breed} onChange={set('breed')} />
             </Field>
             <Field label="Sexo">
-              <Select value={form.sex} onChange={set("sex")}>
+              <Select value={form.sex} onChange={set('sex')}>
                 <option value="macho">Macho</option>
                 <option value="femea">Fêmea</option>
                 <option value="desconhecido">Não informado</option>
               </Select>
             </Field>
             <Field label="Peso (kg)">
-              <Input type="number" step="0.01" min="0" value={form.weightKg} onChange={set("weightKg")} />
+              <Input
+                type="number"
+                step="0.01"
+                min="0"
+                value={form.weightKg}
+                onChange={set('weightKg')}
+              />
             </Field>
           </div>
         </form>

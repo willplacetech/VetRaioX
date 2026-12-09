@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { api, ApiError } from "../../api/client";
-import { useAuth } from "../../context/AuthContext";
-import type { Clinic } from "@vet/shared";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
+import { api, ApiError } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
+import type { Clinic } from '@vet/shared';
 import {
   Badge,
   Button,
@@ -11,7 +17,7 @@ import {
   Input,
   Modal,
   Spinner,
-} from "../../components/ui";
+} from '../../components/ui';
 
 interface FormState {
   name: string;
@@ -21,7 +27,13 @@ interface FormState {
   responsible: string;
 }
 
-const emptyForm: FormState = { name: "", cnpj: "", phone: "", email: "", responsible: "" };
+const emptyForm: FormState = {
+  name: '',
+  cnpj: '',
+  phone: '',
+  email: '',
+  responsible: '',
+};
 
 export default function ClinicsList() {
   const { user } = useAuth();
@@ -39,7 +51,7 @@ export default function ClinicsList() {
       const res = await api.clinics.list();
       setRows(res.data);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Erro ao carregar clínicas.");
+      //setError(err instanceof ApiError ? err.message : "Erro ao carregar clínicas.");
     } finally {
       setLoading(false);
     }
@@ -49,7 +61,7 @@ export default function ClinicsList() {
     load();
   }, [load]);
 
-  const isAdmin = user?.role === "admin";
+  const isAdmin = user?.role === 'admin';
 
   function openCreate() {
     setEditing(null);
@@ -61,10 +73,10 @@ export default function ClinicsList() {
     setEditing(c);
     setForm({
       name: c.name,
-      cnpj: c.cnpj ?? "",
-      phone: c.phone ?? "",
-      email: c.email ?? "",
-      responsible: (c as unknown as { responsible?: string }).responsible ?? "",
+      cnpj: c.cnpj ?? '',
+      phone: c.phone ?? '',
+      email: c.email ?? '',
+      responsible: (c as unknown as { responsible?: string }).responsible ?? '',
     });
     setModalOpen(true);
   }
@@ -83,7 +95,11 @@ export default function ClinicsList() {
       setModalOpen(false);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível salvar a clínica.");
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Não foi possível salvar a clínica.'
+      );
     }
   }
 
@@ -93,7 +109,9 @@ export default function ClinicsList() {
       await api.clinics.remove(c.id);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível remover.");
+      setError(
+        err instanceof ApiError ? err.message : 'Não foi possível remover.'
+      );
     }
   }
 
@@ -125,11 +143,15 @@ export default function ClinicsList() {
               {rows.map((c) => (
                 <tr key={c.id} className="border-t border-slate-100">
                   <td className="table-td">{c.name}</td>
-                  <td className="table-td">{c.cnpj ?? "—"}</td>
-                  <td className="table-td">{c.phone ?? "—"}</td>
-                  <td className="table-td">{c.email ?? "—"}</td>
+                  <td className="table-td">{c.cnpj ?? '—'}</td>
+                  <td className="table-td">{c.phone ?? '—'}</td>
+                  <td className="table-td">{c.email ?? '—'}</td>
                   <td className="table-td">
-                    {c.active ? <Badge tone="green">Ativa</Badge> : <Badge tone="red">Inativa</Badge>}
+                    {c.active ? (
+                      <Badge tone="green">Ativa</Badge>
+                    ) : (
+                      <Badge tone="red">Inativa</Badge>
+                    )}
                   </td>
                   {isAdmin && (
                     <td className="table-td">
@@ -152,7 +174,7 @@ export default function ClinicsList() {
 
       <Modal
         open={modalOpen}
-        title={editing ? "Editar clínica" : "Nova clínica"}
+        title={editing ? 'Editar clínica' : 'Nova clínica'}
         onClose={() => setModalOpen(false)}
         footer={
           <>
@@ -167,19 +189,23 @@ export default function ClinicsList() {
       >
         <form id="clinic-form" onSubmit={submit}>
           <Field label="Nome da clínica">
-            <Input value={form.name} onChange={set("name")} required />
+            <Input value={form.name} onChange={set('name')} required />
           </Field>
           <Field label="CNPJ">
-            <Input value={form.cnpj} onChange={set("cnpj")} placeholder="00.000.000/0001-00" />
+            <Input
+              value={form.cnpj}
+              onChange={set('cnpj')}
+              placeholder="00.000.000/0001-00"
+            />
           </Field>
           <Field label="Telefone">
-            <Input value={form.phone} onChange={set("phone")} />
+            <Input value={form.phone} onChange={set('phone')} />
           </Field>
           <Field label="E-mail">
-            <Input type="email" value={form.email} onChange={set("email")} />
+            <Input type="email" value={form.email} onChange={set('email')} />
           </Field>
           <Field label="Responsável">
-            <Input value={form.responsible} onChange={set("responsible")} />
+            <Input value={form.responsible} onChange={set('responsible')} />
           </Field>
         </form>
       </Modal>

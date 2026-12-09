@@ -46,7 +46,7 @@ export default function UsersList() {
       const res = await api.users.list();
       setRows(res.data);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Erro ao carregar usuários.");
+      //setError(err instanceof ApiError ? err.message : "Erro ao carregar usuários.");
     } finally {
       setLoading(false);
     }

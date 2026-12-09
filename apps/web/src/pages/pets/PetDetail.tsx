@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { api, ApiError } from "../../api/client";
-import type { Pet } from "@vet/shared";
-import { Badge, EmptyState, ErrorAlert, Spinner } from "../../components/ui";
-import { formatDate, formatDateTime } from "../../lib/format";
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { api, ApiError } from '../../api/client';
+import type { Pet } from '@vet/shared';
+import { Badge, EmptyState, ErrorAlert, Spinner } from '../../components/ui';
+import { formatDate, formatDateTime } from '../../lib/format';
 
 interface TimelineExam {
   id: string;
@@ -19,7 +19,7 @@ interface TimelineExam {
 }
 
 export default function PetDetail() {
-  const { id = "" } = useParams();
+  const { id = '' } = useParams();
   const [pet, setPet] = useState<Pet | null>(null);
   const [timeline, setTimeline] = useState<TimelineExam[]>([]);
   const [loading, setLoading] = useState(true);
@@ -29,11 +29,14 @@ export default function PetDetail() {
     setLoading(true);
     setError(null);
     try {
-      const [petList, exams] = await Promise.all([api.pets.list(), api.exams.timelineByPet(id)]);
+      const [petList, exams] = await Promise.all([
+        api.pets.list(),
+        api.exams.timelineByPet(id),
+      ]);
       setPet(petList.find((p) => p.id === id) ?? null);
       setTimeline(exams as TimelineExam[]);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Erro ao carregar o pet.");
+      //setError(err instanceof ApiError ? err.message : "Erro ao carregar o pet.");
     } finally {
       setLoading(false);
     }
@@ -63,20 +66,22 @@ export default function PetDetail() {
             <div>
               <div className="label">Espécie / raça</div>
               <div>
-                {pet.species ?? "—"} {pet.breed ? `· ${pet.breed}` : ""}
+                {pet.species ?? '—'} {pet.breed ? `· ${pet.breed}` : ''}
               </div>
             </div>
             <div>
               <div className="label">Sexo</div>
-              <div>{pet.sex ?? "—"}</div>
+              <div>{pet.sex ?? '—'}</div>
             </div>
             <div>
               <div className="label">Peso</div>
-              <div>{pet.weightKg ? `${pet.weightKg} kg` : "—"}</div>
+              <div>{pet.weightKg ? `${pet.weightKg} kg` : '—'}</div>
             </div>
           </div>
 
-          <h2 className="text-base font-semibold text-slate-800">Timeline de exames</h2>
+          <h2 className="text-base font-semibold text-slate-800">
+            Timeline de exames
+          </h2>
           {timeline.length === 0 ? (
             <EmptyState text="Este pet ainda não possui exames registrados." />
           ) : (
@@ -97,13 +102,20 @@ export default function PetDetail() {
                   {timeline.map((exam) => (
                     <tr key={exam.id} className="border-t border-slate-100">
                       <td className="table-td font-medium">
-                        <Link className="text-brand-700 hover:underline" to={`/exames/${exam.id}`}>
+                        <Link
+                          className="text-brand-700 hover:underline"
+                          to={`/exames/${exam.id}`}
+                        >
                           {exam.protocol}
                         </Link>
                       </td>
-                      <td className="table-td">{formatDateTime(exam.examAt)}</td>
-                      <td className="table-td">{exam.clinicName ?? "—"}</td>
-                      <td className="table-td">{exam.veterinarianName ?? "—"}</td>
+                      <td className="table-td">
+                        {formatDateTime(exam.examAt)}
+                      </td>
+                      <td className="table-td">{exam.clinicName ?? '—'}</td>
+                      <td className="table-td">
+                        {exam.veterinarianName ?? '—'}
+                      </td>
                       <td className="table-td">{exam.imageCount}</td>
                       <td className="table-td">
                         {formatDate(exam.retentionDueOn)}

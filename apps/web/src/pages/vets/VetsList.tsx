@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { api, ApiError } from "../../api/client";
-import { useAuth } from "../../context/AuthContext";
-import type { Veterinarian } from "@vet/shared";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
+import { api, ApiError } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
+import type { Veterinarian } from '@vet/shared';
 import {
   Badge,
   Button,
@@ -11,7 +17,7 @@ import {
   Input,
   Modal,
   Spinner,
-} from "../../components/ui";
+} from '../../components/ui';
 
 interface FormState {
   name: string;
@@ -21,7 +27,13 @@ interface FormState {
   email: string;
 }
 
-const emptyForm: FormState = { name: "", crmv: "", specialty: "", phone: "", email: "" };
+const emptyForm: FormState = {
+  name: '',
+  crmv: '',
+  specialty: '',
+  phone: '',
+  email: '',
+};
 
 export default function VetsList() {
   const { user } = useAuth();
@@ -32,7 +44,7 @@ export default function VetsList() {
   const [editing, setEditing] = useState<Veterinarian | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
 
-  const canCreate = user?.role === "admin" || user?.role === "tecnico";
+  const canCreate = user?.role === 'admin' || user?.role === 'tecnico';
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -41,7 +53,7 @@ export default function VetsList() {
       const res = await api.vets.list();
       setRows(res.data);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Erro ao carregar veterinários.");
+      //setError(err instanceof ApiError ? err.message : "Erro ao carregar veterinários.");
     } finally {
       setLoading(false);
     }
@@ -61,10 +73,10 @@ export default function VetsList() {
     setEditing(v);
     setForm({
       name: v.name,
-      crmv: v.crmv ?? "",
-      specialty: v.specialty ?? "",
-      phone: v.phone ?? "",
-      email: v.email ?? "",
+      crmv: v.crmv ?? '',
+      specialty: v.specialty ?? '',
+      phone: v.phone ?? '',
+      email: v.email ?? '',
     });
     setModalOpen(true);
   }
@@ -83,7 +95,11 @@ export default function VetsList() {
       setModalOpen(false);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível salvar o veterinário.");
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Não foi possível salvar o veterinário.'
+      );
     }
   }
 
@@ -93,7 +109,9 @@ export default function VetsList() {
       await api.vets.remove(v.id);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível remover.");
+      setError(
+        err instanceof ApiError ? err.message : 'Não foi possível remover.'
+      );
     }
   }
 
@@ -118,20 +136,24 @@ export default function VetsList() {
                 <th className="table-th">Especialidade</th>
                 <th className="table-th">Telefone</th>
                 <th className="table-th">Status</th>
-                {user?.role === "admin" && <th className="table-th">Ações</th>}
+                {user?.role === 'admin' && <th className="table-th">Ações</th>}
               </tr>
             </thead>
             <tbody>
               {rows.map((v) => (
                 <tr key={v.id} className="border-t border-slate-100">
                   <td className="table-td">{v.name}</td>
-                  <td className="table-td">{v.crmv ?? "—"}</td>
-                  <td className="table-td">{v.specialty ?? "—"}</td>
-                  <td className="table-td">{v.phone ?? "—"}</td>
+                  <td className="table-td">{v.crmv ?? '—'}</td>
+                  <td className="table-td">{v.specialty ?? '—'}</td>
+                  <td className="table-td">{v.phone ?? '—'}</td>
                   <td className="table-td">
-                    {v.active ? <Badge tone="green">Ativo</Badge> : <Badge tone="red">Inativo</Badge>}
+                    {v.active ? (
+                      <Badge tone="green">Ativo</Badge>
+                    ) : (
+                      <Badge tone="red">Inativo</Badge>
+                    )}
                   </td>
-                  {user?.role === "admin" && (
+                  {user?.role === 'admin' && (
                     <td className="table-td">
                       <div className="flex gap-2">
                         <Button variant="secondary" onClick={() => openEdit(v)}>
@@ -152,7 +174,7 @@ export default function VetsList() {
 
       <Modal
         open={modalOpen}
-        title={editing ? "Editar veterinário" : "Novo veterinário"}
+        title={editing ? 'Editar veterinário' : 'Novo veterinário'}
         onClose={() => setModalOpen(false)}
         footer={
           <>
@@ -167,19 +189,23 @@ export default function VetsList() {
       >
         <form id="vet-form" onSubmit={submit}>
           <Field label="Nome completo">
-            <Input value={form.name} onChange={set("name")} required />
+            <Input value={form.name} onChange={set('name')} required />
           </Field>
           <Field label="CRMV">
-            <Input value={form.crmv} onChange={set("crmv")} placeholder="CRMV-SP 00000" />
+            <Input
+              value={form.crmv}
+              onChange={set('crmv')}
+              placeholder="CRMV-SP 00000"
+            />
           </Field>
           <Field label="Especialidade">
-            <Input value={form.specialty} onChange={set("specialty")} />
+            <Input value={form.specialty} onChange={set('specialty')} />
           </Field>
           <Field label="Telefone">
-            <Input value={form.phone} onChange={set("phone")} />
+            <Input value={form.phone} onChange={set('phone')} />
           </Field>
           <Field label="E-mail">
-            <Input type="email" value={form.email} onChange={set("email")} />
+            <Input type="email" value={form.email} onChange={set('email')} />
           </Field>
         </form>
       </Modal>

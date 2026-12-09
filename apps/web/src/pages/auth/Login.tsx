@@ -30,7 +30,7 @@ export default function Login() {
           className="h-24 w-auto max-w-full mb-4"
         />
       </div>
-      <div className="card mx-auto max-w-md">
+      <div className="card mx-auto w-80">
         <h1 className="text-xl font-semibold text-brand-700 mb-1">VetX-Ray</h1>
         <p className="text-sm text-brand-600 mb-4">Histórico de raio-x veterinário</p>
         <form onSubmit={submit}>
