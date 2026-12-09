@@ -18,6 +18,12 @@ const BASE_URL: string =
 const ACCESS_KEY = "vx_access_token";
 const REFRESH_KEY = "vx_refresh_token";
 
+const DEMO_MODE: boolean =
+  import.meta.env.VITE_DEMO_MODE === "true" ||
+  !navigator.onLine ||
+  (typeof sessionStorage !== "undefined" &&
+    sessionStorage.getItem("vetxray_demo_mode") === "true");
+
 let accessToken = localStorage.getItem(ACCESS_KEY);
 let refreshToken = localStorage.getItem(REFRESH_KEY);
 
@@ -69,7 +75,34 @@ async function tryRefresh(): Promise<boolean> {
   }
 }
 
+function storageKey(path: string): string {
+  return `vetxray_${path.replace(/[^a-zA-Z0-9]/g, "_")}`;
+}
+
+function getFromStorage<T>(path: string, defaultValue: T): T {
+  try {
+    const data = sessionStorage.getItem(storageKey(path));
+    if (data === null) return defaultValue;
+    return JSON.parse(data) as T;
+  } catch {
+    return defaultValue;
+  }
+}
+
+function setToStorage<T>(path: string, data: T): void {
+  try {
+    sessionStorage.setItem(storageKey(path), JSON.stringify(data));
+  } catch {
+    /* ignore */
+  }
+}
+
 export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  if (DEMO_MODE) {
+    const cached = getFromStorage<T>(path, undefined as T);
+    if (cached !== undefined) return cached;
+  }
+
   const method = opts.method ?? (opts.body ? "POST" : "GET");
   const headers: Record<string, string> = { ...(opts.headers ?? {}) };
   if (opts.body) headers["Content-Type"] = "application/json";
@@ -80,6 +113,15 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     headers,
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   });
+
+  if (DEMO_MODE && res.status >= 200 && res.status < 300) {
+    try {
+      const data = await res.json();
+      setToStorage(path, data);
+    } catch {
+      /* ignore */
+    }
+  }
 
   if (res.status === 401 && opts.auth !== false && opts.retry !== false && refreshToken) {
     if (await tryRefresh()) return request<T>(path, { ...opts, retry: false });
@@ -107,6 +149,11 @@ export async function uploadRequest<T>(
   form: FormData,
   headers: Record<string, string> = {}
 ): Promise<T> {
+  if (DEMO_MODE) {
+    const cached: ImageAsset[] = getFromStorage(path, [] as any);
+    if (cached.length > 0) return cached as unknown as T;
+  }
+
   const send = () =>
     fetch(`${BASE_URL}${path}`, {
       method: "POST",
@@ -115,6 +162,14 @@ export async function uploadRequest<T>(
     });
 
   let res = await send();
+  if (DEMO_MODE && res.status >= 200 && res.status < 300) {
+    try {
+      const data = (await res.json()) as ImageAsset[];
+      setToStorage(path, data);
+    } catch {
+      /* ignore */
+    }
+  }
   if (res.status === 401 && refreshToken && (await tryRefresh())) res = await send();
 
   if (!res.ok) {
@@ -219,18 +274,34 @@ export const api = {
       request<ExamDetail>(`/exams/${id}`, { method: "PATCH", body }),
     listImages: (id: string) => request<ImageAsset[]>(`/exams/${id}/images`),
     dicomData: async (examId: string, imageId: string) => {
-      const response = await fetch(`${BASE_URL}/exams/${examId}/images/${imageId}/dicom`, {
-        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-      });
-      if (!response.ok) throw new ApiError(response.status, "Não foi possível carregar o DICOM");
-      return response.arrayBuffer();
-    },
+    if (DEMO_MODE) {
+      const cached = getFromStorage<ArrayBuffer>(`exams_${examId}_images_${imageId}_dicom`, undefined as any);
+      if (cached !== undefined) return cached;
+    }
+    const response = await fetch(`${BASE_URL}/exams/${examId}/images/${imageId}/dicom`, {
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+    });
+    if (!response.ok) throw new ApiError(response.status, "Não foi possível carregar o DICOM");
+    return response.arrayBuffer();
+  },
     saveReport: (id: string, body: object) =>
       request<ExamDetail>(`/exams/${id}/report`, { method: "PATCH", body }),
     listReportTemplates: () => request<ReportTemplate[]>("/exams/report/templates"),
     createReportTemplate: (body: object) =>
       request<ReportTemplate>("/exams/report/templates", { method: "POST", body }),
     downloadPdf: async (id: string, filename: string) => {
+      if (DEMO_MODE) {
+        const cached = getFromStorage<Blob>(`exams_${id}_pdf`, undefined as any);
+        if (cached !== undefined) {
+          const url = URL.createObjectURL(cached);
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = filename;
+          anchor.click();
+          URL.revokeObjectURL(url);
+          return;
+        }
+      }
       const response = await fetch(`${BASE_URL}/exams/${id}/pdf`, {
         headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       });
@@ -274,6 +345,18 @@ export const api = {
     executeDestruction: (id: string) => request<unknown>(`/retention/destructions/${id}/execute`, { method: "POST" }),
     certificateUrl: (id: string) => `${BASE_URL}/retention/destructions/${id}/certificate`,
     async downloadCertificate(id: string, filename: string) {
+      if (DEMO_MODE) {
+        const cached = getFromStorage<Blob>(`retention_${id}_certificate`, undefined as any);
+        if (cached !== undefined) {
+          const url = URL.createObjectURL(cached);
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = filename;
+          anchor.click();
+          URL.revokeObjectURL(url);
+          return;
+        }
+      }
       const response = await fetch(`${BASE_URL}/retention/destructions/${id}/certificate`, {
         headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       });

@@ -12,6 +12,28 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function storageKey(path: string): string {
+  return `vetxray_${path.replace(/[^a-zA-Z0-9]/g, "_")}`;
+}
+
+function getFromStorage<T>(path: string, defaultValue: T): T {
+  try {
+    const data = sessionStorage.getItem(storageKey(path));
+    if (data === null) return defaultValue;
+    return JSON.parse(data) as T;
+  } catch {
+    return defaultValue;
+  }
+}
+
+function setToStorage<T>(path: string, data: T): void {
+  try {
+    sessionStorage.setItem(storageKey(path), JSON.stringify(data));
+  } catch {
+    /* ignore */
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -23,7 +45,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const me = await api.auth.me();
         if (active) setUser(me);
       } catch {
-        clearTokens();
+        if (active) {
+          const cached = getFromStorage<SessionUser>("auth/me", undefined as any);
+          if (cached !== undefined) setUser(cached);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -37,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await api.auth.login(email, password);
     setTokens(res.tokens.accessToken, res.tokens.refreshToken);
     setUser(res.user);
+    setToStorage("auth/login", { user: res.user, tokens: res.tokens });
   }, []);
 
   const logout = useCallback(async () => {
@@ -47,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       clearTokens();
       setUser(null);
+      sessionStorage.removeItem("vetxray_auth_state");
     }
   }, []);
 
