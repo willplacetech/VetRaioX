@@ -379,8 +379,8 @@ export default function ExamDetailPage() {
             ))}
           </div>
 
-          {/* Barra de ações sticky no mobile, acima da bottom nav (leis 2, 25) */}
-          <div className="sticky bottom-[calc(4.5rem+var(--safe-bottom)+0.5rem)] z-30 flex gap-2 rounded-lg border border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur md:hidden">
+          {/* Barra de ações sticky no mobile, acima da safe-area (leis 2, 25) */}
+          <div className="sticky bottom-[calc(var(--safe-bottom)+0.5rem)] z-30 flex gap-2 rounded-lg border border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur md:hidden">
             {canEdit && (
               <Button className="flex-1" onClick={() => inputRef.current?.click()} disabled={uploading}>
                 {uploading ? 'Enviando…' : 'Enviar imagens'}
