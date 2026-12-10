@@ -15,6 +15,7 @@ import {
   ErrorAlert,
   Field,
   Input,
+  MobileCard,
   Modal,
   Spinner,
   Textarea,
@@ -140,11 +141,11 @@ export default function TutorsList() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-lg font-semibold text-slate-800">
           Tutores (clientes)
         </h1>
-        {canEdit && <Button onClick={openCreate}>Novo tutor</Button>}
+        {canEdit && <Button onClick={openCreate} className="w-full sm:w-auto">Novo tutor</Button>}
       </div>
       <ErrorAlert message={error} />
       {loading ? (
@@ -152,7 +153,33 @@ export default function TutorsList() {
       ) : rows.length === 0 ? (
         <EmptyState text="Nenhum tutor cadastrado." />
       ) : (
-        <div className="card overflow-x-auto">
+        <>
+          <div className="space-y-2 md:hidden">
+            {rows.map((t) => (
+              <MobileCard
+                key={t.id}
+                title={t.name}
+                subtitle={t.email ?? '—'}
+                badge={t.active ? <Badge tone="green">Ativo</Badge> : <Badge tone="red">Inativo</Badge>}
+                meta={[
+                  { label: 'Documento', value: t.cpfCnpj ?? '—' },
+                  { label: 'Telefone', value: t.phone ?? '—' },
+                ]}
+                actions={canEdit ? (
+                  <>
+                    <Button variant="secondary" onClick={() => openEdit(t)}>Editar</Button>
+                    {user?.role === 'admin' && (
+                      <Button variant="secondary" onClick={() => invite(t)}>Convite portal</Button>
+                    )}
+                    {user?.role === 'admin' && (
+                      <Button variant="danger" onClick={() => remove(t)}>Inativar</Button>
+                    )}
+                  </>
+                ) : undefined}
+              />
+            ))}
+          </div>
+          <div className="card hidden overflow-x-auto md:block">
           <table className="w-full">
             <thead>
               <tr>
@@ -201,7 +228,8 @@ export default function TutorsList() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
 
       <Modal
