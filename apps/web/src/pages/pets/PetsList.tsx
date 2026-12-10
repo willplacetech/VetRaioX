@@ -16,6 +16,7 @@ import {
   ErrorAlert,
   Field,
   Input,
+  MobileCard,
   Modal,
   Select,
   Spinner,
@@ -122,9 +123,9 @@ export default function PetsList() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-lg font-semibold text-slate-800">Pets</h1>
-        {canCreate && <Button onClick={openCreate}>Novo pet</Button>}
+        {canCreate && <Button onClick={openCreate} className="w-full sm:w-auto">Novo pet</Button>}
       </div>
       <ErrorAlert message={error} />
       {loading ? (
@@ -132,7 +133,27 @@ export default function PetsList() {
       ) : rows.length === 0 ? (
         <EmptyState text="Nenhum pet cadastrado. Cadastre um tutor antes do pet." />
       ) : (
-        <div className="card overflow-x-auto">
+        <>
+          <div className="space-y-2 md:hidden">
+            {rows.map((p) => (
+              <MobileCard
+                key={p.id}
+                title={
+                  <Link className="text-brand-700 hover:underline" to={`/pets/${p.id}`}>
+                    {p.name}
+                  </Link>
+                }
+                subtitle={`${p.species ?? '—'}${p.breed ? ` · ${p.breed}` : ''}`}
+                badge={p.active ? <Badge tone="green">Ativo</Badge> : <Badge tone="red">Inativo</Badge>}
+                meta={[
+                  { label: 'Tutor', value: tutorName(p.tutorId) },
+                  { label: 'Sexo', value: p.sex ?? '—' },
+                  { label: 'Peso', value: p.weightKg ? `${p.weightKg} kg` : '—' },
+                ]}
+              />
+            ))}
+          </div>
+          <div className="card hidden overflow-x-auto md:block">
           <table className="w-full">
             <thead>
               <tr>
@@ -172,7 +193,8 @@ export default function PetsList() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
 
       <Modal

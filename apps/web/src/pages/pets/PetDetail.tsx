@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, ApiError } from '../../api/client';
 import type { Pet } from '@vet/shared';
-import { Badge, EmptyState, ErrorAlert, Spinner } from '../../components/ui';
+import { Badge, Button, EmptyState, ErrorAlert, MobileCard, Spinner } from '../../components/ui';
 import { formatDate, formatDateTime } from '../../lib/format';
 
 interface TimelineExam {
@@ -20,6 +20,7 @@ interface TimelineExam {
 
 export default function PetDetail() {
   const { id = '' } = useParams();
+  const navigate = useNavigate();
   const [pet, setPet] = useState<Pet | null>(null);
   const [timeline, setTimeline] = useState<TimelineExam[]>([]);
   const [loading, setLoading] = useState(true);
@@ -85,7 +86,32 @@ export default function PetDetail() {
           {timeline.length === 0 ? (
             <EmptyState text="Este pet ainda não possui exames registrados." />
           ) : (
-            <div className="card overflow-x-auto">
+            <>
+              <div className="space-y-2 md:hidden">
+                {timeline.map((exam) => (
+                  <MobileCard
+                    key={exam.id}
+                    title={
+                      <Link className="text-brand-700 hover:underline" to={`/exames/${exam.id}`}>
+                        {exam.protocol}
+                      </Link>
+                    }
+                    subtitle={`${formatDateTime(exam.examAt)} · ${exam.imageCount} imagem(ns)`}
+                    badge={<><Badge tone="slate">{exam.status}</Badge>{exam.legalHold && <Badge tone="red">Hold</Badge>}</>}
+                    meta={[
+                      { label: 'Clínica', value: exam.clinicName ?? '—' },
+                      { label: 'Veterinário', value: exam.veterinarianName ?? '—' },
+                      { label: 'Guarda até', value: formatDate(exam.retentionDueOn) },
+                    ]}
+                    actions={
+                      <Button variant="secondary" className="w-full" onClick={() => navigate(`/exames/${exam.id}`)}>
+                        Ver exame
+                      </Button>
+                    }
+                  />
+                ))}
+              </div>
+              <div className="card hidden overflow-x-auto md:block">
               <table className="w-full">
                 <thead>
                   <tr>
@@ -133,6 +159,7 @@ export default function PetDetail() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </>
       )}
