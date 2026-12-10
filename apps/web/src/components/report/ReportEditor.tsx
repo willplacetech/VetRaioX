@@ -95,15 +95,15 @@ export function ReportEditor({ exam, canEdit, onSaved }: { exam: ExamDetail; can
             Versão {exam.reportVersion || 0} · {Array.isArray(exam.reportHistory) ? `${exam.reportHistory.length} versão(ões) anterior(es)` : "sem versões anteriores"}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={downloadPdf}>Baixar PDF</Button>
+        <div className="flex flex-wrap gap-2 max-md:w-full">
+          <Button variant="secondary" onClick={downloadPdf} className="max-md:flex-1">Baixar PDF</Button>
           {canEdit && (
-            <Button variant="secondary" onClick={saveAsTemplate} disabled={savingTemplate || saving}>
+            <Button variant="secondary" onClick={saveAsTemplate} disabled={savingTemplate || saving} className="max-md:flex-1">
               {savingTemplate ? "Salvando modelo..." : "Salvar modelo atual"}
             </Button>
           )}
           {canEdit && (
-            <Button onClick={save} disabled={saving}>
+            <Button onClick={save} disabled={saving} className="max-md:flex-1">
               {saving ? "Salvando..." : "Salvar laudo"}
             </Button>
           )}
