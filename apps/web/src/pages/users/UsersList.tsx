@@ -8,6 +8,7 @@ import {
   ErrorAlert,
   Field,
   Input,
+  MobileCard,
   Modal,
   Select,
   Spinner,
@@ -116,9 +117,9 @@ export default function UsersList() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-lg font-semibold text-slate-800">Usuários</h1>
-        <Button onClick={openCreate}>Novo usuário</Button>
+        <Button onClick={openCreate} className="w-full sm:w-auto">Novo usuário</Button>
       </div>
       <ErrorAlert message={error} />
       {loading ? (
@@ -126,7 +127,28 @@ export default function UsersList() {
       ) : rows.length === 0 ? (
         <EmptyState text="Nenhum usuário cadastrado." />
       ) : (
-        <div className="card overflow-x-auto">
+        <>
+          <div className="space-y-2 md:hidden">
+            {rows.map((u) => (
+              <MobileCard
+                key={u.id}
+                title={u.name}
+                subtitle={u.email}
+                badge={<Badge>{ROLE_LABELS[u.role]}</Badge>}
+                meta={[
+                  { label: 'Telefone', value: u.phone ?? '—' },
+                  { label: 'Status', value: u.active ? 'Ativo' : 'Inativo' },
+                ]}
+                actions={
+                  <>
+                    <Button variant="secondary" onClick={() => openEdit(u)}>Editar</Button>
+                    <Button variant="danger" onClick={() => remove(u)}>Inativar</Button>
+                  </>
+                }
+              />
+            ))}
+          </div>
+          <div className="card hidden overflow-x-auto md:block">
           <table className="w-full">
             <thead>
               <tr>
@@ -164,7 +186,8 @@ export default function UsersList() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
 
       <Modal
