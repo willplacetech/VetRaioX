@@ -76,9 +76,10 @@ body {
     scroll-snap-align: start;
     flex-shrink: 0;
   }
-  /* Espaçamento inferior para o conteúdo não ficar atrás da bottom nav */
-  .pb-bottom-nav {
-    padding-bottom: calc(4.5rem + var(--safe-bottom));
+  /* Transição de deslize do menu lateral ocultável (respeita
+     prefers-reduced-motion pelo bloco global no fim do arquivo) */
+  .drawer-panel {
+    transition: transform 0.25s ease;
   }
 }
 
