@@ -15,6 +15,7 @@ import {
   ErrorAlert,
   Field,
   Input,
+  MobileCard,
   Modal,
   Spinner,
 } from '../../components/ui';
@@ -117,9 +118,9 @@ export default function VetsList() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-lg font-semibold text-slate-800">Veterinários</h1>
-        {canCreate && <Button onClick={openCreate}>Novo veterinário</Button>}
+        {canCreate && <Button onClick={openCreate} className="w-full sm:w-auto">Novo veterinário</Button>}
       </div>
       <ErrorAlert message={error} />
       {loading ? (
@@ -127,7 +128,28 @@ export default function VetsList() {
       ) : rows.length === 0 ? (
         <EmptyState text="Nenhum veterinário cadastrado." />
       ) : (
-        <div className="card overflow-x-auto">
+        <>
+          <div className="space-y-2 md:hidden">
+            {rows.map((v) => (
+              <MobileCard
+                key={v.id}
+                title={v.name}
+                subtitle={v.specialty ?? '—'}
+                badge={v.active ? <Badge tone="green">Ativo</Badge> : <Badge tone="red">Inativo</Badge>}
+                meta={[
+                  { label: 'CRMV', value: v.crmv ?? '—' },
+                  { label: 'Telefone', value: v.phone ?? '—' },
+                ]}
+                actions={user?.role === 'admin' ? (
+                  <>
+                    <Button variant="secondary" onClick={() => openEdit(v)}>Editar</Button>
+                    <Button variant="danger" onClick={() => remove(v)}>Inativar</Button>
+                  </>
+                ) : undefined}
+              />
+            ))}
+          </div>
+          <div className="card hidden overflow-x-auto md:block">
           <table className="w-full">
             <thead>
               <tr>
@@ -169,7 +191,8 @@ export default function VetsList() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
 
       <Modal
