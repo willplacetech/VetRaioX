@@ -35,7 +35,10 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-brand-50 p-4">
+      <span className="logo-seal mb-4 h-16 w-16">
+        <img src="/brand/vetview-mark.svg" alt="" aria-hidden="true" />
+      </span>
       <div className="card w-full max-w-sm">
         <h1 className="text-lg font-semibold text-slate-800 mb-2">Nova senha</h1>
         {done ? (

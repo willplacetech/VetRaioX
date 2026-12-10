@@ -22,17 +22,26 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-100 p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-brand-50 p-4">
       <div className="text-center mb-6">
-        <img
-          src="/WhatsApp-Image-2026-12-09-at-16.20.18.jpeg"
-          alt="VetX-Ray"
-          className="h-24 w-auto mb-6 max-w-full"
-        />
+        <div className="logo-seal mx-auto mb-4 h-28 w-28 ring-4 ring-white">
+          <img
+            src="/WhatsApp-Image-2026-12-09-at-16.20.18.jpeg"
+            alt="Selo VetView — Radiologia Veterinária, Gabriel P. Faez"
+          />
+        </div>
+        <h1 className="text-2xl font-bold tracking-wide text-ink">
+          VET<span className="text-brand-600">VIEW</span>
+        </h1>
+        <p className="mt-1 text-sm font-medium text-brand-700">
+          Radiologia Veterinária — Gabriel P. Faez
+        </p>
+        <p className="mt-0.5 text-xs tracking-widest text-slate-500 uppercase">
+          Precisão • Imagem • Confiança
+        </p>
       </div>
-      <div className="card rounded-xl shadow-lg w-full max-w-md px-6 py-8">
-        <h1 className="text-xl font-semibold text-brand-700 mb-1">VetX-Ray</h1>
-        <p className="text-sm text-brand-600 mb-6">Histórico de raio-x veterinário</p>
+      <div className="card mx-auto w-full max-w-sm px-6 py-8">
+        <p className="text-sm text-slate-600 mb-4">Histórico de raio-x veterinário</p>
         <form onSubmit={submit} className="space-y-4">
           <Field label="E-mail">
             <Input
