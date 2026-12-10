@@ -2,14 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Tokens mobile-first (leis 2, 26, 27, 30) */
+:root {
+  --tap-min: 44px;
+  --tap-gap: 8px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+html {
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Sem rolagem horizontal global (lei 16/22) */
+  overflow-x: hidden;
+  /* Evita zoom duplo-toque acidental e melhora a resposta do toque */
+  touch-action: manipulation;
+  overscroll-behavior-y: none;
 }
 
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
     min-height: 44px;
+    min-width: 44px;
   }
   .btn-primary {
     @apply btn bg-brand-600 text-white hover:bg-brand-700;
@@ -18,9 +40,10 @@ body {
     @apply btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50;
   }
   .input {
-    @apply w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500;
+    @apply w-full rounded-md border border-slate-300 px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 md:text-sm;
     min-height: 44px;
   }
+  /* Inputs com 16px no mobile evitam o zoom forçado do iOS ao focar */
   .label {
     @apply block text-sm font-medium text-slate-700 mb-1;
   }
@@ -33,11 +56,87 @@ body {
   .table-td {
     @apply px-3 py-2 text-sm text-slate-800;
   }
+  /* Alvo de toque mínimo também para links e botões avulsos */
+  .tap-target {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Scroll horizontal com snap (lei 21) — thumbnails e carrosséis */
+  .snap-x-scroll {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .snap-x-scroll > * {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+  /* Espaçamento inferior para o conteúdo não ficar atrás da bottom nav */
+  .pb-bottom-nav {
+    padding-bottom: calc(4.5rem + var(--safe-bottom));
+  }
+}
+
+@layer utilities {
+  .pt-safe {
+    padding-top: var(--safe-top);
+  }
+  .pb-safe {
+    padding-bottom: var(--safe-bottom);
+  }
+  .pl-safe {
+    padding-left: var(--safe-left);
+  }
+  .pr-safe {
+    padding-right: var(--safe-right);
+  }
+  .bottom-safe {
+    bottom: var(--safe-bottom);
+  }
+}
+
+/* Selo circular da marca VetView: o JPEG do selo é quadrado com fundo preto,
+   então o contêiner redondo branco recorta as bordas e mostra só o selo. */
+.logo-seal {
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgb(6 47 59 / 0.12);
+}
+.logo-seal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Foco visível em tudo que é interativo (lei 30) — teal VetView */
+:focus-visible {
+  outline: 2px solid #0a6b7d;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 @media (min-width: 768px) {
   nav a {
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
+  }
+}
+
+/* Respeita movimento reduzido (lei 30) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
