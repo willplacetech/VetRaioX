@@ -27,13 +27,13 @@ export default function Login() {
         <img
           src="/WhatsApp-Image-2026-12-09-at-16.20.18.jpeg"
           alt="VetX-Ray"
-          className="h-24 w-auto max-w-full mb-4"
+          className="h-24 w-auto mb-6 max-w-full"
         />
       </div>
-      <div className="card mx-auto w-80">
+      <div className="card rounded-xl shadow-lg w-full max-w-md px-6 py-8">
         <h1 className="text-xl font-semibold text-brand-700 mb-1">VetX-Ray</h1>
-        <p className="text-sm text-brand-600 mb-4">Histórico de raio-x veterinário</p>
-        <form onSubmit={submit}>
+        <p className="text-sm text-brand-600 mb-6">Histórico de raio-x veterinário</p>
+        <form onSubmit={submit} className="space-y-4">
           <Field label="E-mail">
             <Input
               type="email"
@@ -42,6 +42,7 @@ export default function Login() {
               placeholder="nome@clinica.com.br"
               required
               autoComplete="username"
+              autoFocus
             />
           </Field>
           <Field label="Senha">
@@ -58,7 +59,7 @@ export default function Login() {
             {loading ? "Entrando..." : "Entrar"}
           </Button>
         </form>
-        <div className="mt-3 text-sm text-slate-500">
+        <div className="mt-3 text-sm">
           <Link to="/recuperar-senha" className="text-brand-600 hover:underline">
             Esqueci minha senha
           </Link>
