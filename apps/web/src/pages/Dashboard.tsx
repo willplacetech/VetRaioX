@@ -42,13 +42,13 @@ export default function Dashboard() {
 
       <ErrorAlert message={error} />
 
-      <div className="grid gap-3 md:grid-cols-4">
-        <div className="card"><div className="label">Exames no mês recente</div><div className="text-2xl font-semibold">{lastExams}</div></div>
-        <div className="card"><div className="label">Imagens no mês recente</div><div className="text-2xl font-semibold">{lastImages}</div></div>
-        <div className="card"><div className="label">Storage ativo</div><div className="text-2xl font-semibold">{data ? formatBytes(data.activeBytes) : "—"}</div><div className="text-xs text-slate-500">{data?.activeFiles ?? 0} arquivos</div></div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="card"><div className="label">Exames no mês recente</div><div className="truncate text-2xl font-semibold">{lastExams}</div></div>
+        <div className="card"><div className="label">Imagens no mês recente</div><div className="truncate text-2xl font-semibold">{lastImages}</div></div>
+        <div className="card"><div className="label">Storage ativo</div><div className="truncate text-2xl font-semibold">{data ? formatBytes(data.activeBytes) : "—"}</div><div className="text-xs text-slate-500">{data?.activeFiles ?? 0} arquivos</div></div>
         <div className="card">
           <div className="label">Uso da cota</div>
-          <div className="text-2xl font-semibold">{data ? `${data.usagePct}%` : "—"}</div>
+          <div className="truncate text-2xl font-semibold">{data ? `${data.usagePct}%` : "—"}</div>
           {data?.quotaAlert && <Badge tone="red">Alerta: acima de 80%</Badge>}
         </div>
       </div>
@@ -59,10 +59,10 @@ export default function Dashboard() {
           <>
             <div className="space-y-2">
               {data.imageSeries.map((row) => (
-                <div key={row.month} className="grid grid-cols-[90px_1fr_80px] items-center gap-2 text-xs">
-                  <span className="text-slate-500">{row.month}</span>
+                <div key={row.month} className="grid grid-cols-[minmax(64px,90px)_minmax(0,1fr)_auto] items-center gap-2 text-xs">
+                  <span className="truncate text-slate-500">{row.month}</span>
                   <div className="h-3 rounded bg-slate-100"><div className="h-3 rounded bg-brand-600" style={{ width: `${Math.max(2, (row.bytes / maxBytes) * 100)}%` }} /></div>
-                  <span className="text-right text-slate-600">{formatBytes(row.bytes)}</span>
+                  <span className="whitespace-nowrap text-right text-slate-600">{formatBytes(row.bytes)}</span>
                 </div>
               ))}
             </div>
@@ -75,7 +75,15 @@ export default function Dashboard() {
       </div>
 
       <div className="card text-sm text-slate-600">
-        <strong className="text-slate-800">Fluxo operacional:</strong> agendar → capturar/upload → laudo versionado com hash → PDF de atendimento → backup e auditoria → retenção legal até o vencimento com hold antes de qualquer descarte.
+        <strong className="text-slate-800">Fluxo operacional:</strong>
+        <ol className="mt-2 list-decimal space-y-1 pl-5">
+          <li>Agendar</li>
+          <li>Capturar / upload</li>
+          <li>Laudo versionado com hash</li>
+          <li>PDF de atendimento</li>
+          <li>Backup e auditoria</li>
+          <li>Retenção legal até o vencimento, com hold antes de qualquer descarte</li>
+        </ol>
       </div>
     </div>
   );
