@@ -67,9 +67,62 @@ export function DicomViewer({ buffer, fallbackUrl }: { buffer: ArrayBuffer | nul
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pixelsRef = useRef<DicomPixels | null>(null);
   const dragRef = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
+  // Lei 25/26: gestos touch — pan com 1 dedo, pinch com 2, double-tap para zoom.
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ distance: number; zoom: number } | null>(null);
+  const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
   const [state, setState] = useState<ViewerState>(initialState);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const pointerDistance = () => {
+    const pts = [...pointersRef.current.values()];
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  };
+
+  function handlePointerDown(event: React.PointerEvent<HTMLCanvasElement>) {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointersRef.current.size === 2) {
+      dragRef.current = null;
+      pinchRef.current = { distance: pointerDistance(), zoom: state.zoom };
+    } else {
+      dragRef.current = { x: event.clientX, y: event.clientY, tx: state.tx, ty: state.ty };
+    }
+  }
+
+  function handlePointerMove(event: React.PointerEvent<HTMLCanvasElement>) {
+    if (!pointersRef.current.has(event.pointerId)) return;
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const pinch = pinchRef.current;
+    if (pinch && pointersRef.current.size === 2) {
+      const distance = pointerDistance();
+      if (distance > 0 && pinch.distance > 0) {
+        update({ zoom: Math.max(0.25, Math.min(8, pinch.zoom * (distance / pinch.distance))) });
+      }
+      return;
+    }
+    const drag = dragRef.current;
+    if (!drag) return;
+    update({ tx: drag.tx + (event.clientX - drag.x), ty: drag.ty + (event.clientY - drag.y) });
+  }
+
+  function handlePointerUp(event: React.PointerEvent<HTMLCanvasElement>) {
+    const wasSingle = pointersRef.current.size === 1;
+    const now = Date.now();
+    const last = lastTapRef.current;
+    pointersRef.current.delete(event.pointerId);
+    if (pointersRef.current.size < 2) pinchRef.current = null;
+    dragRef.current = null;
+    // Double-tap alterna entre zoom 1x e 2.5x
+    if (wasSingle && last && now - last.time < 300 && Math.hypot(event.clientX - last.x, event.clientY - last.y) < 24) {
+      update({ zoom: state.zoom > 1.5 ? 1 : 2.5, tx: 0, ty: 0 });
+      lastTapRef.current = null;
+    } else if (wasSingle) {
+      lastTapRef.current = { time: now, x: event.clientX, y: event.clientY };
+    }
+  }
 
   const render = useCallback(() => {
     const canvas = canvasRef.current;
@@ -161,15 +214,22 @@ export function DicomViewer({ buffer, fallbackUrl }: { buffer: ArrayBuffer | nul
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-1 text-xs">
-        <button className="btn-secondary !px-2 !py-1" onClick={() => update({ zoom: state.zoom * 1.2 })}>Zoom +</button>
-        <button className="btn-secondary !px-2 !py-1" onClick={() => update({ zoom: state.zoom / 1.2 })}>Zoom −</button>
-        <button className="btn-secondary !px-2 !py-1" onClick={() => update({ windowWidth: state.windowWidth * 1.25 })}>Largura +</button>
-        <button className="btn-secondary !px-2 !py-1" onClick={() => update({ windowWidth: Math.max(1, state.windowWidth / 1.25) })}>Largura −</button>
-        <button className="btn-secondary !px-2 !py-1" onClick={() => update({ level: state.level + state.windowWidth / 8 })}>Nível +</button>
-        <button className="btn-secondary !px-2 !py-1" onClick={() => update({ level: state.level - state.windowWidth / 8 })}>Nível −</button>
-        <button className="btn-secondary !px-2 !py-1" onClick={() => update({ invert: !state.invert })}>{state.invert ? "Ativar positivo" : "Negativar"}</button>
-        <button className="btn-secondary !px-2 !py-1" onClick={reset}>Reset</button>
+      {/* Controles com alvo de 44px, agrupados por função (leis 2, 4, 26, 30) */}
+      <div className="flex flex-wrap gap-2" role="toolbar" aria-label="Controles do visualizador DICOM">
+        <div className="flex gap-1" role="group" aria-label="Zoom">
+          <button type="button" className="btn-secondary min-h-[44px] px-3 text-sm" aria-label="Aumentar zoom" onClick={() => update({ zoom: state.zoom * 1.2 })}>Zoom +</button>
+          <button type="button" className="btn-secondary min-h-[44px] px-3 text-sm" aria-label="Diminuir zoom" onClick={() => update({ zoom: state.zoom / 1.2 })}>Zoom −</button>
+        </div>
+        <div className="flex gap-1" role="group" aria-label="Janela de contraste">
+          <button type="button" className="btn-secondary min-h-[44px] px-3 text-sm" aria-label="Aumentar largura da janela" onClick={() => update({ windowWidth: state.windowWidth * 1.25 })}>Largura +</button>
+          <button type="button" className="btn-secondary min-h-[44px] px-3 text-sm" aria-label="Diminuir largura da janela" onClick={() => update({ windowWidth: Math.max(1, state.windowWidth / 1.25) })}>Largura −</button>
+        </div>
+        <div className="flex gap-1" role="group" aria-label="Nível de brilho">
+          <button type="button" className="btn-secondary min-h-[44px] px-3 text-sm" aria-label="Aumentar nível" onClick={() => update({ level: state.level + state.windowWidth / 8 })}>Nível +</button>
+          <button type="button" className="btn-secondary min-h-[44px] px-3 text-sm" aria-label="Diminuir nível" onClick={() => update({ level: state.level - state.windowWidth / 8 })}>Nível −</button>
+        </div>
+        <button type="button" className="btn-secondary min-h-[44px] px-3 text-sm" aria-pressed={state.invert} onClick={() => update({ invert: !state.invert })}>{state.invert ? "Ativar positivo" : "Negativar"}</button>
+        <button type="button" className="btn-secondary min-h-[44px] px-3 text-sm" aria-label="Redefinir visualização" onClick={reset}>Reset</button>
       </div>
       {loading && <p className="text-sm text-slate-500">Carregando DICOM...</p>}
       {error && (
@@ -185,22 +245,15 @@ export function DicomViewer({ buffer, fallbackUrl }: { buffer: ArrayBuffer | nul
           ref={canvasRef}
           width={640}
           height={420}
-          className="h-[420px] w-full cursor-grab rounded bg-slate-900 active:cursor-grabbing"
-          onPointerDown={(event) => {
-            dragRef.current = { x: event.clientX, y: event.clientY, tx: state.tx, ty: state.ty };
-            event.currentTarget.setPointerCapture(event.pointerId);
-          }}
-          onPointerMove={(event) => {
-            const drag = dragRef.current;
-            if (!drag) return;
-            update({ tx: drag.tx + (event.clientX - drag.x), ty: drag.ty + (event.clientY - drag.y) });
-          }}
-          onPointerUp={() => {
-            dragRef.current = null;
-          }}
+          aria-label="Imagem DICOM do exame"
+          className="h-[52svh] max-h-[520px] w-full touch-none cursor-grab rounded bg-slate-900 active:cursor-grabbing"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
         />
       )}
-      <p className="text-xs text-slate-500">Arraste para mover; use a roda do mouse para zoom.</p>
+      <p className="text-xs text-slate-500">Arraste com 1 dedo para mover; pinça com 2 dedos para zoom; toque duplo alterna o zoom. No computador, use a roda do mouse para zoom.</p>
     </div>
   );
 }
