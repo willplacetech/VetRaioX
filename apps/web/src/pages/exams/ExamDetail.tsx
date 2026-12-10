@@ -170,7 +170,7 @@ export default function ExamDetailPage() {
         </div>
       )}
 
-      <div className="card grid gap-3 md:grid-cols-3">
+      <div className="card grid gap-3 sm:grid-cols-2 md:grid-cols-3">
         <div>
           <div className="label">Pet</div>
           <div className="font-medium">{exam.petName ?? '—'}</div>
@@ -260,7 +260,7 @@ export default function ExamDetailPage() {
                   </Badge>
                   {selectedImage.urls?.original && (
                     <a
-                      className="btn-secondary text-xs"
+                      className="btn-secondary min-h-[44px] text-sm"
                       href={selectedImage.urls.original}
                       target="_blank"
                       rel="noreferrer"
@@ -271,7 +271,6 @@ export default function ExamDetailPage() {
                   {canDelete && (
                     <Button
                       variant="danger"
-                      className="!px-2 !py-1 text-xs"
                       onClick={() => removeImage(selectedImage)}
                     >
                       Remover
@@ -304,11 +303,8 @@ export default function ExamDetailPage() {
                   )}
                   {selectedImage.dicomTags &&
                     Object.keys(selectedImage.dicomTags).length > 0 && (
-                      <details
-                        open
-                        className="rounded border border-slate-200 p-3"
-                      >
-                        <summary className="cursor-pointer text-sm font-medium text-slate-700">
+                      <details className="rounded border border-slate-200 p-3">
+                        <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-slate-700">
                           Metadados DICOM
                         </summary>
                         <dl className="mt-2 grid gap-1 text-xs md:grid-cols-3">
@@ -340,19 +336,22 @@ export default function ExamDetailPage() {
                     ''
                   }
                   alt={selectedImage.originalFilename}
-                  className="max-h-[520px] w-full rounded bg-slate-900 object-contain"
+                  className="max-h-[52svh] w-full rounded bg-slate-900 object-contain md:max-h-[520px]"
                 />
               )}
             </div>
           )}
 
-          <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
+          {/* Thumbnails: scroll horizontal com snap, alvo ≥64px (leis 21, 26) */}
+          <div className="snap-x-scroll gap-2 pb-1 md:grid md:grid-cols-6 md:overflow-visible">
             {images.map((image, index) => (
               <button
                 key={image.id}
                 type="button"
                 onClick={() => setSelectedImageId(image.id)}
-                className={`card overflow-hidden p-0 text-left ${selectedImage?.id === image.id ? 'ring-2 ring-brand-600' : ''}`}
+                aria-label={`Ver imagem ${index + 1}: ${image.originalFilename}`}
+                aria-pressed={selectedImage?.id === image.id}
+                className={`card w-24 shrink-0 overflow-hidden p-0 text-left md:w-auto ${selectedImage?.id === image.id ? 'ring-2 ring-brand-600' : ''}`}
               >
                 {image.format === 'dicom' ? (
                   <div className="flex h-24 items-center justify-center bg-slate-900 text-xs font-medium text-white">
@@ -378,6 +377,30 @@ export default function ExamDetailPage() {
                 </div>
               </button>
             ))}
+          </div>
+
+          {/* Barra de ações sticky no mobile, acima da bottom nav (leis 2, 25) */}
+          <div className="sticky bottom-[calc(4.5rem+var(--safe-bottom)+0.5rem)] z-30 flex gap-2 rounded-lg border border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur md:hidden">
+            {canEdit && (
+              <Button className="flex-1" onClick={() => inputRef.current?.click()} disabled={uploading}>
+                {uploading ? 'Enviando…' : 'Enviar imagens'}
+              </Button>
+            )}
+            {selectedImage.urls?.original && (
+              <a
+                className="btn-secondary flex-1 text-sm"
+                href={selectedImage.urls.original}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Abrir original
+              </a>
+            )}
+            {canDelete && (
+              <Button variant="danger" className="flex-1" onClick={() => removeImage(selectedImage)}>
+                Remover
+              </Button>
+            )}
           </div>
         </div>
       )}

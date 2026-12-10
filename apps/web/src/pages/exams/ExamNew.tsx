@@ -302,11 +302,11 @@ export default function ExamNew() {
           </label>
         </Field>
 
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="secondary" onClick={() => navigate("/exames")}>
+        <div className="flex justify-end gap-2 max-md:flex-col">
+          <Button type="button" variant="secondary" onClick={() => navigate("/exames")} className="w-full md:w-auto">
             Cancelar
           </Button>
-          <Button type="submit" disabled={saving}>
+          <Button type="submit" disabled={saving} className="w-full md:w-auto">
             {saving ? "Salvando..." : online && mode === "existing" && files.length === 0 ? "Registrar exame" : "Guardar e sincronizar depois"}
           </Button>
         </div>
