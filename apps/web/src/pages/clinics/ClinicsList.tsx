@@ -15,6 +15,7 @@ import {
   ErrorAlert,
   Field,
   Input,
+  MobileCard,
   Modal,
   Spinner,
 } from '../../components/ui';
@@ -117,9 +118,9 @@ export default function ClinicsList() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-lg font-semibold text-slate-800">Clínicas</h1>
-        {isAdmin && <Button onClick={openCreate}>Nova clínica</Button>}
+        {isAdmin && <Button onClick={openCreate} className="w-full sm:w-auto">Nova clínica</Button>}
       </div>
       <ErrorAlert message={error} />
       {loading ? (
@@ -127,7 +128,28 @@ export default function ClinicsList() {
       ) : rows.length === 0 ? (
         <EmptyState text="Nenhuma clínica cadastrada." />
       ) : (
-        <div className="card overflow-x-auto">
+        <>
+          <div className="space-y-2 md:hidden">
+            {rows.map((c) => (
+              <MobileCard
+                key={c.id}
+                title={c.name}
+                subtitle={c.email ?? '—'}
+                badge={c.active ? <Badge tone="green">Ativa</Badge> : <Badge tone="red">Inativa</Badge>}
+                meta={[
+                  { label: 'CNPJ', value: c.cnpj ?? '—' },
+                  { label: 'Telefone', value: c.phone ?? '—' },
+                ]}
+                actions={isAdmin ? (
+                  <>
+                    <Button variant="secondary" onClick={() => openEdit(c)}>Editar</Button>
+                    <Button variant="danger" onClick={() => remove(c)}>Inativar</Button>
+                  </>
+                ) : undefined}
+              />
+            ))}
+          </div>
+          <div className="card hidden overflow-x-auto md:block">
           <table className="w-full">
             <thead>
               <tr>
@@ -169,7 +191,8 @@ export default function ClinicsList() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
 
       <Modal
