@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "../../api/client";
-import { Badge, Button, EmptyState, ErrorAlert, Field, Input, Select, Spinner } from "../../components/ui";
+import { Badge, Button, EmptyState, ErrorAlert, Field, Input, MobileCard, Select, Spinner } from "../../components/ui";
 import { formatDateTime } from "../../lib/format";
 
 function normalizeList<T>(response: unknown): T[] {
@@ -104,11 +104,31 @@ export default function AgendaPage() {
         <Field label="Pet"><Select value={form.petId} onChange={(e) => setForm({ ...form, petId: e.target.value })}><option value="">Selecione</option>{availablePets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>
         <Field label="Data/hora"><Input type="datetime-local" value={form.scheduledAt} onChange={(e) => setForm({ ...form, scheduledAt: e.target.value })} /></Field>
         <Field label="Motivo"><Input value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} placeholder="Ex.: revisão pós-raio-x" /></Field>
-        <div className="md:col-span-3"><Button onClick={create} disabled={!form.clinicId || !form.tutorId || !form.petId || !form.scheduledAt}>Agendar</Button></div>
+        <div className="md:col-span-3"><Button className="w-full md:w-auto" onClick={create} disabled={!form.clinicId || !form.tutorId || !form.petId || !form.scheduledAt}>Agendar</Button></div>
       </section>
 
       {loading ? <Spinner /> : rows.length === 0 ? <EmptyState text="Nenhum agendamento registrado." /> : (
-        <section className="card overflow-x-auto">
+        <>
+          <div className="space-y-2 md:hidden">
+            {rows.map((row) => (
+              <MobileCard
+                key={row.id}
+                title={`${row.petName} · ${formatDateTime(row.scheduledAt)}`}
+                subtitle={`${row.tutorName} · ${row.clinicName}`}
+                badge={<Badge tone={STATUS_TONE[row.status] ?? "slate"}>{row.status}</Badge>}
+                meta={[
+                  { label: 'Veterinário', value: row.veterinarianName ?? '—' },
+                  { label: 'Motivo', value: row.reason ?? '—' },
+                ]}
+                actions={
+                  <Select value={row.status} onChange={(e) => changeStatus(row.id, e.target.value)} aria-label={`Status do agendamento de ${row.petName}`}>
+                    {Object.keys(STATUS_TONE).map((status) => <option key={status} value={status}>{status}</option>)}
+                  </Select>
+                }
+              />
+            ))}
+          </div>
+          <section className="card hidden overflow-x-auto md:block">
           <table className="w-full">
             <thead><tr><th className="table-th">Data</th><th className="table-th">Pet/Tutor</th><th className="table-th">Clínica/Veterinário</th><th className="table-th">Motivo</th><th className="table-th">Status</th></tr></thead>
             <tbody>
@@ -129,6 +149,7 @@ export default function AgendaPage() {
             </tbody>
           </table>
         </section>
+        </>
       )}
     </div>
   );
