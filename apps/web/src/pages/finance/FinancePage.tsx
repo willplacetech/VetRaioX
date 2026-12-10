@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "../../api/client";
-import { Button, EmptyState, ErrorAlert, Field, Input, Select, Spinner } from "../../components/ui";
+import { Button, EmptyState, ErrorAlert, Field, Input, MobileCard, Select, Spinner } from "../../components/ui";
 
 interface ContractRow {
   id: string;
@@ -98,14 +98,29 @@ export default function FinancePage() {
         <Field label="Plano"><Input value={form.planName} onChange={(e) => setForm({ ...form, planName: e.target.value })} placeholder="Mensalidade básica" /></Field>
         <Field label="Mensalidade (R$ centavos)"><Input type="number" value={form.monthlyFeeCents} onChange={(e) => setForm({ ...form, monthlyFeeCents: e.target.value })} /></Field>
         <Field label="Por exame (R$ centavos)"><Input type="number" value={form.perExamFeeCents} onChange={(e) => setForm({ ...form, perExamFeeCents: e.target.value })} /></Field>
-        <div className="flex items-end"><Button onClick={createContract} disabled={!form.clinicId || !form.planName}>Salvar contrato</Button></div>
+        <div className="flex items-end"><Button className="w-full md:w-auto" onClick={createContract} disabled={!form.clinicId || !form.planName}>Salvar contrato</Button></div>
       </section>
 
       {loading ? <Spinner /> : (
         <>
-          <section className="card overflow-x-auto">
+          <section className="card">
             <h2 className="mb-2 font-semibold text-slate-800">Contratos</h2>
             {contracts.length === 0 ? <EmptyState text="Nenhum contrato cadastrado." /> : (
+              <>
+                <div className="space-y-2 md:hidden">
+                  {contracts.map((contract) => (
+                    <MobileCard
+                      key={contract.id}
+                      title={contract.planName}
+                      badge={contract.active ? <span className="text-xs font-medium text-brand-700">Ativo</span> : <span className="text-xs font-medium text-slate-500">Inativo</span>}
+                      meta={[
+                        { label: 'Mensalidade', value: money(contract.monthlyFeeCents) },
+                        { label: 'Por exame', value: money(contract.perExamFeeCents) },
+                      ]}
+                    />
+                  ))}
+                </div>
+                <div className="hidden overflow-x-auto md:block">
               <table className="w-full">
                 <thead><tr><th className="table-th">Plano</th><th className="table-th">Mensalidade</th><th className="table-th">Por exame</th><th className="table-th">Ativo</th></tr></thead>
                 <tbody>
@@ -119,18 +134,33 @@ export default function FinancePage() {
                   ))}
                 </tbody>
               </table>
+                </div>
+              </>
             )}
           </section>
 
-          <section className="card overflow-x-auto">
+          <section className="card">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold text-slate-800">Registros de produção {month}</h2>
-              <div className="flex gap-2">
-                <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
-                <Button variant="secondary" onClick={generate}>Gerar mês</Button>
+              <div className="flex w-full gap-2 sm:w-auto">
+                <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Mês de produção" />
+                <Button variant="secondary" onClick={generate} className="shrink-0">Gerar mês</Button>
               </div>
             </div>
             {records.length === 0 ? <EmptyState text="Nenhum registro no mês selecionado." /> : (
+              <>
+                <div className="space-y-2 md:hidden">
+                  {records.map((record) => (
+                    <MobileCard
+                      key={record.id}
+                      title={record.description ?? record.kind}
+                      subtitle={`${record.periodMonth} · ${record.kind}`}
+                      badge={<span className="text-sm font-semibold text-slate-800">{money(record.amountCents)}</span>}
+                      meta={[{ label: 'Status', value: record.status }]}
+                    />
+                  ))}
+                </div>
+                <div className="hidden overflow-x-auto md:block">
               <table className="w-full">
                 <thead><tr><th className="table-th">Mês</th><th className="table-th">Tipo</th><th className="table-th">Descrição</th><th className="table-th">Valor</th><th className="table-th">Status</th></tr></thead>
                 <tbody>
@@ -145,6 +175,8 @@ export default function FinancePage() {
                   ))}
                 </tbody>
               </table>
+                </div>
+              </>
             )}
           </section>
         </>
