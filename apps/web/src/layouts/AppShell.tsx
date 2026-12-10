@@ -138,7 +138,7 @@ export default function AppShell() {
     <div className="min-h-screen md:flex">
       {/* Sidebar desktop — visível em md+, recolhível para só ícones */}
       <aside
-        className={`hidden bg-brand-800 text-white md:flex md:min-h-screen md:flex-col ${
+        className={`hidden bg-brand-800 text-white transition-[width] duration-300 ease-out md:flex md:min-h-screen md:flex-col ${
           collapsed ? "md:w-[76px]" : "md:w-60"
         }`}
       >
@@ -239,10 +239,11 @@ export default function AppShell() {
       {/* Menu lateral ocultável (mobile) — drawer da esquerda com overlay.
           Sem bottom nav e sem menu horizontal rolável: a navegação mora aqui. */}
       <div
-        className={`fixed inset-0 z-50 md:hidden ${drawerOpen ? "" : "invisible pointer-events-none"}`}
+        data-open={drawerOpen}
+        className={`drawer-root fixed inset-0 z-50 md:hidden ${drawerOpen ? "" : "pointer-events-none"}`}
       >
         <div
-          className={`absolute inset-0 bg-slate-900/40 transition-opacity duration-200 ${
+          className={`drawer-overlay absolute inset-0 bg-slate-900/40 ${
             drawerOpen ? "opacity-100" : "opacity-0"
           }`}
           onClick={() => setDrawerOpen(false)}
