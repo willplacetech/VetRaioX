@@ -9,8 +9,21 @@ export default function InstallApp() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
+      <div className="card flex items-center gap-3">
+        <span className="logo-seal h-14 w-14 shrink-0">
+          <img src="/WhatsApp-Image-2026-12-09-at-16.20.18.jpeg" alt="Selo VetView" />
+        </span>
+        <span>
+          <span className="block text-lg font-bold tracking-wide text-ink">
+            VET<span className="text-brand-600">VIEW</span>
+          </span>
+          <span className="block text-xs text-slate-500">
+            Radiologia Veterinária — Gabriel P. Faez · Precisão • Imagem • Confiança
+          </span>
+        </span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold text-slate-800">Instalar o VetX-Ray no tablet</h1>
+        <h1 className="text-lg font-semibold text-slate-800">Instalar o VetView no tablet</h1>
         <Badge tone={online ? "green" : "red"}>{online ? "Online" : "Offline"}</Badge>
       </div>
 
