@@ -75,7 +75,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       : done > 0
         ? `${done} item(ns) enviado(s) com sucesso.`
         : "Nada para sincronizar agora.";
-    new Notification("VetX-Ray — Sincronização", { body });
+    new Notification("VetView — Sincronização", { body });
   }, []);
 
   const syncNow = useCallback(async () => {
