@@ -1,4 +1,4 @@
-import { Badge, Button, EmptyState, Spinner } from "../../components/ui";
+import { Badge, Button, EmptyState, MobileCard, Spinner } from "../../components/ui";
 import { useOffline } from "../../context/OfflineContext";
 import { draftLabel, queueLabel } from "../../offline/utils";
 import { formatBytes } from "../../lib/format";
@@ -88,7 +88,35 @@ export default function OfflineQueue() {
         {items.length === 0 ? (
           <EmptyState text="Nenhuma imagem pendente." />
         ) : (
-          <div className="card overflow-x-auto">
+          <>
+            <div className="space-y-2 md:hidden">
+              {items.map((item) => (
+                <MobileCard
+                  key={item.id}
+                  title={item.fileName}
+                  subtitle={`${formatBytes(item.sizeBytes)}${item.compressed ? ' · comprimido' : ''} · ${item.attempts} tentativa(s)`}
+                  badge={
+                    <Badge tone={item.status === "synced" ? "green" : item.status === "error" ? "red" : "blue"}>
+                      {queueLabel(item.status)}
+                    </Badge>
+                  }
+                  meta={item.lastError ? [{ label: 'Erro', value: item.lastError }] : undefined}
+                  actions={
+                    <>
+                      {item.status === "error" && (
+                        <Button variant="secondary" onClick={() => retryItem(item)}>
+                          Tentar novamente
+                        </Button>
+                      )}
+                      <Button variant="danger" onClick={() => discardItem(item.id)}>
+                        Descartar
+                      </Button>
+                    </>
+                  }
+                />
+              ))}
+            </div>
+            <div className="card hidden overflow-x-auto md:block">
             <table className="w-full">
               <thead>
                 <tr>
@@ -131,7 +159,8 @@ export default function OfflineQueue() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </section>
 
